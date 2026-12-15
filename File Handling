@@ -1,0 +1,349 @@
+import java.io.*;
+import java.util.*;
+
+ class Student
+{
+    int iStudentId;
+    String sName;
+    int iRollNo;
+    String sStudentClass;
+    double dMarks;
+    String sAddress;
+
+    Student(int iStudentId, String sName, int iRollNo, String sStudentClass, double dMarks, String sAddress)
+    {
+        this.iStudentId = iStudentId;
+        this.sName = sName;
+        this.iRollNo = iRollNo;
+        this.sStudentClass = sStudentClass;
+        this.dMarks = dMarks;
+        this.sAddress = sAddress;
+    }
+
+    @Override
+    public String toString()
+    {
+        return iStudentId + "," + sName + "," + iRollNo + "," + sStudentClass + "," + dMarks + "," + sAddress;
+    }
+}
+
+public class Main
+{
+    private static final String FILE_NAME = "students.txt";
+
+    public static void createDatabase() throws IOException
+    {
+        List<Student> students = Arrays.asList(
+                new Student(1, "Prasad", 101, "10th", 95.0, "Pune"),
+                new Student(2, "Parth", 102, "10th", 88.5, "Nashik"),
+                new Student(3, "Omkar", 103, "10th", 76.0, "Sangamner")
+        );
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(FILE_NAME)))
+        {
+            for (Student student : students)
+            {
+                writer.write(student.toString());
+                writer.newLine();
+            }
+        }
+        System.out.println("Database created successfully.");
+    }
+
+    public static void displayDatabase() throws IOException
+    {
+        File file = new File(FILE_NAME);
+        if (!file.exists())
+        {
+            System.out.println("Database file does not exist. Please create the database first.");
+            return;
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(FILE_NAME)))
+        {
+            String sLine;
+            boolean bHasRecords = false;
+            while ((sLine = reader.readLine()) != null)
+            {
+                System.out.println(sLine);
+                bHasRecords = true;
+            }
+            if (!bHasRecords)
+            {
+                System.out.println("Database is empty.");
+            }
+        }
+    }
+
+    public static void deleteRecord(int iStudentId) throws IOException
+    {
+        File inputFile = new File(FILE_NAME);
+        if (!inputFile.exists())
+        {
+            System.out.println("Database file does not exist. Please create the database first.");
+            return;
+        }
+        File tempFile = new File("temp.txt");
+        boolean bFound = false;
+        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
+             BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile)))
+        {
+            String sLine;
+            while ((sLine = reader.readLine()) != null)
+            {
+                if (!sLine.startsWith(String.valueOf(iStudentId)))
+                {
+                    writer.write(sLine);
+                    writer.newLine();
+                }
+                else
+                {
+                    bFound = true;
+                }
+            }
+        }
+        if (inputFile.delete())
+        {
+            if (!tempFile.renameTo(inputFile))
+            {
+                System.out.println("Error renaming temporary file.");
+                return;
+            }
+        }
+        else
+        {
+            System.out.println("Error deleting original file.");
+            return;
+        }
+        if (bFound)
+        {
+            System.out.println("Record with Student ID " + iStudentId + " deleted successfully.");
+        }
+        else
+        {
+            System.out.println("Record not found for Student ID: " + iStudentId);
+        }
+    }
+
+    public static void searchRecord(int iStudentId) throws IOException
+    {
+        File file = new File(FILE_NAME);
+        if (!file.exists())
+        {
+            System.out.println("Database file does not exist. Please create the database first.");
+            return;
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(FILE_NAME)))
+        {
+            String sLine;
+            boolean bFound = false;
+            while ((sLine = reader.readLine()) != null)
+            {
+                String[] sParts = sLine.split(",");
+                if (Integer.parseInt(sParts[0]) == iStudentId)
+                {
+                    System.out.println("Record found: " + sLine);
+                    bFound = true;
+                    break;
+                }
+            }
+            if (!bFound)
+            {
+                System.out.println("Record not found for Student ID: " + iStudentId);
+            }
+        }
+    }
+
+    public static void updateRecord(int iStudentId, String sNewName, int iNewRollNo, String sNewClass, double dNewMarks, String sNewAddress) throws IOException
+    {
+        File inputFile = new File(FILE_NAME);
+        if (!inputFile.exists())
+        {
+            System.out.println("Database file does not exist. Please create the database first.");
+            return;
+        }
+        File tempFile = new File("temp.txt");
+        boolean bFound = false;
+        try (BufferedReader reader = new BufferedReader(new FileReader(inputFile));
+             BufferedWriter writer = new BufferedWriter(new FileWriter(tempFile)))
+        {
+            String sLine;
+            while ((sLine = reader.readLine()) != null)
+            {
+                String[] sParts = sLine.split(",");
+                if (Integer.parseInt(sParts[0]) == iStudentId)
+                {
+                    writer.write(iStudentId + "," + sNewName + "," + iNewRollNo + "," + sNewClass + "," + dNewMarks + "," + sNewAddress);
+                    bFound = true;
+                }
+                else
+                {
+                    writer.write(sLine);
+                }
+                writer.newLine();
+            }
+        }
+        if (inputFile.delete())
+        {
+            if (!tempFile.renameTo(inputFile))
+            {
+                System.out.println("Error renaming temporary file.");
+                return;
+            }
+        }
+        else
+        {
+            System.out.println("Error deleting original file.");
+            return;
+        }
+        if (bFound)
+        {
+            System.out.println("Record with Student ID " + iStudentId + " updated successfully.");
+        }
+        else
+        {
+            System.out.println("Record not found for Student ID: " + iStudentId);
+        }
+    }
+
+    public static void main(String[] args) throws IOException
+    {
+        Scanner scanner = new Scanner(System.in);
+        int iChoice = 0; 
+
+        do
+        {
+            System.out.println("\nMenu:");
+            System.out.println("1. Create Database");
+            System.out.println("2. Display Database");
+            System.out.println("3. Delete Record");
+            System.out.println("4. Search Record");
+            System.out.println("5. Update Record");
+            System.out.println("6. Exit");
+            System.out.print("Enter your choice (1-6): ");
+            try
+            {
+                iChoice = scanner.nextInt();
+            }
+            catch (java.util.InputMismatchException e)
+            {
+                System.out.println("Invalid input! Please enter a number.");
+                scanner.nextLine(); 
+                continue;
+            }
+
+            switch (iChoice)
+            {
+                case 1:
+                    createDatabase();
+                    break;
+                case 2:
+                    System.out.println("Database contents:");
+                    displayDatabase();
+                    break;
+                case 3:
+                    System.out.print("Enter Student ID to delete: ");
+                    try
+                    {
+                        int iIdToDelete = scanner.nextInt();
+                        if (iIdToDelete <= 0)
+                        {
+                            System.out.println("Student ID must be positive!");
+                            scanner.nextLine(); 
+                            break;
+                        }
+                        deleteRecord(iIdToDelete);
+                    }
+                    catch (java.util.InputMismatchException e)
+                    {
+                        System.out.println("Invalid input! Please enter a valid Student ID.");
+                        scanner.nextLine(); 
+                    }
+                    break;
+                case 4:
+                    System.out.print("Enter Student ID to search: ");
+                    try
+                    {
+                        int iIdToSearch = scanner.nextInt();
+                        if (iIdToSearch <= 0)
+                        {
+                            System.out.println("Student ID must be positive!");
+                            scanner.nextLine(); 
+                            break;
+                        }
+                        searchRecord(iIdToSearch);
+                    }
+                    catch (java.util.InputMismatchException e)
+                    {
+                        System.out.println("Invalid input! Please enter a valid Student ID.");
+                        scanner.nextLine(); 
+                    }
+                    break;
+                case 5:
+                    try
+                    {
+                        System.out.print("Enter Student ID to update: ");
+                        int iIdToUpdate = scanner.nextInt();
+                        if (iIdToUpdate <= 0)
+                        {
+                            System.out.println("Student ID must be positive!");
+                            scanner.nextLine(); 
+                            break;
+                        }
+                        scanner.nextLine(); 
+                        System.out.print("Enter new name: ");
+                        String sNewName = scanner.nextLine();
+                        if (sNewName.trim().isEmpty())
+                        {
+                            System.out.println("Name cannot be empty!");
+                            break;
+                        }
+                        System.out.print("Enter new roll number: ");
+                        int iNewRollNo = scanner.nextInt();
+                        if (iNewRollNo <= 0)
+                        {
+                            System.out.println("Roll number must be positive!");
+                            scanner.nextLine(); 
+                            break;
+                        }
+                        scanner.nextLine(); 
+                        System.out.print("Enter new class: ");
+                        String sNewClass = scanner.nextLine();
+                        if (sNewClass.trim().isEmpty())
+                        {
+                            System.out.println("Class cannot be empty!");
+                            break;
+                        }
+                        System.out.print("Enter new marks: ");
+                        double dNewMarks = scanner.nextDouble();
+                        if (dNewMarks < 0)
+                        {
+                            System.out.println("Marks cannot be negative!");
+                            scanner.nextLine(); 
+                            break;
+                        }
+                        scanner.nextLine(); 
+                        System.out.print("Enter new address: ");
+                        String sNewAddress = scanner.nextLine();
+                        if (sNewAddress.trim().isEmpty())
+                        {
+                            System.out.println("Address cannot be empty!");
+                            break;
+                        }
+                        updateRecord(iIdToUpdate, sNewName, iNewRollNo, sNewClass, dNewMarks, sNewAddress);
+                    }
+                    catch (java.util.InputMismatchException e)
+                    {
+                        System.out.println("Invalid input! Please enter valid data.");
+                        scanner.nextLine(); 
+                    }
+                    break;
+                case 6:
+                    System.out.println("Exiting program...");
+                    break;
+                default:
+                    System.out.println("Invalid choice! Please enter a number between 1 and 6.");
+            }
+        } while (iChoice != 6);
+
+        scanner.close();
+    }
+}
