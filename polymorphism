@@ -1,0 +1,99 @@
+
+abstract class Publication {
+    protected String title;
+    protected double price;
+    protected int copies;
+
+    public Publication(String title, double price, int copies) {
+        this.title = title;
+        this.price = price;
+        this.copies = copies;
+    }
+
+    public double saleCopy(int quantity) {
+        if (quantity > copies) {
+            quantity = copies; // Sell only available copies
+        }
+        copies -= quantity;
+        return quantity * price;
+    }
+
+    public abstract void display();
+}
+
+class Book extends Publication {
+    private String author;
+private int orderedCopies;
+
+    public Book(String title, double price, int copies, String author) {
+        super(title, price, copies);
+        this.author = author;
+        this.orderedCopies = 0;
+    }
+
+    public void orderCopies(int quantity) {
+        orderedCopies += quantity;
+	System.out.println("Order copies= " +orderedCopies);
+        copies += quantity;
+	System.out.println("copies= " +copies);
+    }
+
+    public int getOrderedCopies() {
+        return orderedCopies;
+    }
+
+    @Override
+    public void display() {
+        System.out.println("Title:"+ title); 
+        System.out.println("Price:"+ price);
+        System.out.println("Copies:"+ copies);
+        System.out.println("Author:"+ author); 
+        System.out.println("Ordered Copies:"+ orderedCopies);
+    }
+}
+class Magazine extends Publication {
+    private int orderQty;
+    private int currentIssue;
+
+    public Magazine(String title, double price, int copies, int currentIssue) {
+        super(title, price, copies);
+        this.currentIssue = currentIssue;
+        this.orderQty = 0;
+    }
+
+    public void receiveIssue(int newIssue, int orderQty) {
+        this.currentIssue = newIssue;
+        this.orderQty = orderQty;
+        copies += orderQty;
+	System.out.println("copies= " +copies);
+    }
+
+    @Override
+    public void display() {
+        System.out.println("Title:" +title); 
+        System.out.println("Price:" + price); 
+        System.out.println("Copies:" +copies); 
+        System.out.println("Current Issue:" + currentIssue);
+        System.out.println("Order Qty:"+ orderQty);
+    }
+}
+public class PublicationDemo {
+    public static void main(String[] args) {
+        Book book = new Book("The Complete Reference Java", 45.0, 10, "Herbert Schildt");
+        book.orderCopies(5); // Order more copies
+        double bookSale = book.saleCopy(8); // Sell 8 copies
+
+        Magazine mag = new Magazine("Tech Monthly", 5.0, 20, 101);
+        mag.receiveIssue(102, 10); // New issue received with 10 copies
+        double magSale = mag.saleCopy(15); // Sell 15 copies
+
+        System.out.println("Book details:");
+        book.display();
+	System.out.println("=");
+        System.out.println("Magazine details:");
+        mag.display();
+
+        double totalSales = bookSale + magSale;
+        System.out.printf("Total publication sales: $%.2f%n", totalSales);
+    }
+}
