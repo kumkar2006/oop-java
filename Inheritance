@@ -1,0 +1,80 @@
+import java.util.*;
+class Employee {
+    String empName;
+    String empId;
+    String address;
+    String mailId;
+    String mobileNo;
+    double basicPay;
+    double da, hra, pf, staffClubFund;
+    double grossSalary, netSalary;
+
+    public Employee(String name, String id, String addr, String mail,
+                    String mobile, double basic) {
+        this.empName = name;
+        this.empId = id;
+        this.address = addr;
+        this.mailId = mail;
+        this.mobileNo = mobile;
+        this.basicPay = basic;
+    }
+
+    protected void calculateSalaryComponents() {
+        da = 0.97 * basicPay;
+        hra = 0.10 * basicPay;
+        double basePlusDa = basicPay + da;
+        pf = 0.12 * basePlusDa;
+        staffClubFund = 0.001 * basePlusDa;
+        grossSalary = basicPay + da + hra;
+        netSalary = grossSalary - pf - staffClubFund;
+    }
+
+    public void printSalarySlip() {
+        calculateSalaryComponents();
+        System.out.println("Salary Slip for " + empName + " (" + empId + ")");
+        System.out.printf("Basic Pay: %.2f\nDA (97%%): %.2f\nHRA (10%%): %.2f\n", basicPay, da, hra);
+        System.out.printf("Gross Salary: %.2f\nPF (12%% of Basic+DA): %.2f\nStaff Club Fund (0.1%%): %.2f\n",
+                          grossSalary, pf, staffClubFund);
+        System.out.printf("Net Salary: %.2f\n", netSalary);
+    }
+}
+
+class Programmer extends Employee {
+    public Programmer(String n, String id, String addr, String mail, String mobile, double basic) {
+        super(n, id, addr, mail, mobile, basic);
+    }
+}
+
+class TeamLead extends Employee {
+    public TeamLead(String n, String id, String addr, String mail, String mobile, double basic) {
+        super(n, id, addr, mail, mobile, basic);
+    }
+}
+
+class AssistantProjectManager extends Employee {
+    public AssistantProjectManager(String n, String id, String addr, String mail, String mobile, double basic) {
+        super(n, id, addr, mail, mobile, basic);
+    }
+}
+
+class ProjectManager extends Employee {
+    public ProjectManager(String n, String id, String addr, String mail, String mobile, double basic) {
+        super(n, id, addr, mail, mobile, basic);
+    }
+}
+
+public class PayrollDemo {
+    public static void main(String[] args) {
+        Employee[] staff = new Employee[] {
+            new Programmer("Alice", "P001", "Mumbai", "alice@email.com", "9876543210", 50000),
+            new TeamLead("Bob", "TL001", "Pune", "bob@email.com", "9765432109", 80000),
+            new AssistantProjectManager("Clara", "APM001", "Delhi", "clara@mail.com", "9654321098", 100000),
+            new ProjectManager("David", "PM001", "Chennai", "david@mail.com", "9543210987", 150000)
+        };
+
+        for (Employee e : staff) {
+            System.out.println("=");
+            e.printSalarySlip();
+        }
+    }
+}
